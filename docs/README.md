@@ -216,18 +216,18 @@ Layer detail: **[ansible/README.md](../ansible/README.md)**, **[tf/k8s/README.md
 
 | Component | Version | Managed by | Where |
 |---|---|---|---|
-| kubeadm control plane / etcd / kubelet | v1.36.6 | **Ansible** `bootstrap.yml` | `ansible/bootstrap.yml` |
+| kubeadm control plane / etcd / kubelet | v1.36.7 | **Ansible** `bootstrap.yml` | `ansible/bootstrap.yml` |
 | Node OS, hostnames, containerd, `certs.d`, LVM | — | **Ansible** roles | `ansible/roles/*` |
 | DNS records (bhyve only) | — | **Ansible** `infra_dns_zone` (`manage_dns_zone`) | `ansible/roles/infra_dns_zone` |
-| Cilium CNI + BGP control-plane | 1.20.4 | **OpenTofu** `helm_release` | `tf/k8s/helm_cilium.tf` |
+| Cilium CNI + BGP control-plane | 1.20.5 | **OpenTofu** `helm_release` | `tf/k8s/helm_cilium.tf` |
 | Cilium LB pools / BGP peering / advertisement | — | **kubectl** (`make services`) | `tf/k8s/{lb-pool,bgp}.yaml` (rendered) |
 | Cilium network policies (default-deny + allow) | — | **kubectl** (`make netpol`) — OPTIONAL, run AFTER `make app`; NOT in `make services`/`recreate` | `tf/k8s/network-policies.yaml` |
-| OTel collectors (agent + cluster) | chart 0.176.0 | **OpenTofu** `helm_release` | `tf/k8s/helm_otel_collectors.tf` |
+| OTel collectors (agent + cluster) | chart 0.183.2 | **OpenTofu** `helm_release` | `tf/k8s/helm_otel_collectors.tf` |
 | metrics-server | chart 3.14.0 | **OpenTofu** `helm_release` | `tf/k8s/helm_metrics_server.tf` |
 | Honeycomb API-key Secret | — | **OpenTofu** `kubernetes_secret` | `tf/k8s/secret.tf` |
 | Private registry (Distribution) | `registry:2` | **OpenTofu** (`manage_registry`) | `tf/k8s/registry.tf` |
-| TopoLVM (CSI) | chart 17.3.0 | **OpenTofu** `helm_release` | `tf/k8s/helm_topolvm.tf` |
-| Strimzi Kafka operator + KRaft cluster | chart 1.3.0 | **OpenTofu** + **kubectl** | `tf/k8s/helm_kafka.tf`, `kafka-cluster.yaml` |
+| TopoLVM (CSI) | chart 17.3.1 | **OpenTofu** `helm_release` | `tf/k8s/helm_topolvm.tf` |
+| Strimzi Kafka operator + KRaft cluster | chart 1.3.1 (Kafka 4.3.2) | **OpenTofu** + **kubectl** | `tf/k8s/helm_kafka.tf`, `kafka-cluster.yaml` |
 | Per-node data LV + `topolvm-vg` | — | **Ansible** (`manage_data_lv`) | `ansible/roles/{node_data_lv,node_topolvm_vg}` |
 | AWS VPC / subnets / instances / border | — | **OpenTofu** | `tf/aws/*` |
 | apps | git-tagged | `make app` | `apps/` (`helloworld` + live-feed stack) |
@@ -245,9 +245,9 @@ was current as of 2026-10-17 (see `CHANGELOG.md` section X for the refresh).
 
 | Item | Now | Target | Blocked on | Then |
 |---|---|---|---|---|
-| Kubernetes (aws) | v1.36.6 | v1.37.2 | **Cilium 1.21** — Cilium 1.20 documents k8s 1.33–1.36 only; 1.21 (still `1.21.0-pre.3`, 2026-10-31) adds 1.37 | bump Cilium to 1.21 (preflight), set `kube_apt_repos_k8s_minor: v1.37` + `kube_packages_version: 1.37.2-1.1`, `os_prep.yml --tags kube_apt_repos`, `make upgrade-k8s` (or rebuild straight onto 1.37 while torn down) |
+| Kubernetes (aws) | v1.36.7 | v1.37.3 | **Cilium 1.21** — Cilium 1.20 documents k8s 1.33–1.36 only; 1.21 (still `1.21.0-pre.4`, 2026-11-28) adds 1.37 | bump Cilium to 1.21 (preflight), set `kube_apt_repos_k8s_minor: v1.37` + `kube_packages_version: 1.37.3-1.1`, `os_prep.yml --tags kube_apt_repos`, `make upgrade-k8s` (or rebuild straight onto 1.37 while torn down) |
 | bhyve cluster | torn down (last: v1.36.3, Cilium 1.19.6) | same as aws | nothing — rebuild when wanted | `make use-bhyve && make recreate CONFIRM=yes` picks up every current pin |
-| `hashicorp/kubernetes` provider | 2.38.0 (last 2.x) | 3.x | optional: plugin-framework rewrite, needs its v3 upgrade guide | only if a 3.x-only feature is needed |
+| `hashicorp/kubernetes` provider | 2.38.0 (last 2.x) | 3.6.0 | optional: plugin-framework rewrite, needs its v3 upgrade guide | only if a 3.x-only feature is needed |
 | Registry image | `registry:2` | Distribution 3.1.x | optional: config + storage-layout migration | separate change; `registry/README.md` GC notes apply |
 | Node OS | Ubuntu 24.04 | 26.04 LTS | optional: containerd/runc apt pins are noble-specific | re-pin `kube_containerd_*_apt_version`, rebuild |
 
