@@ -566,3 +566,41 @@ validated by vet/test/lint/validate, not by a live run.
 - **[~]** `kube_packages_version` 1.36.5-1.1 → 1.36.6-1.1 (patch, GA 2026-10-28; deb confirmed on
   pkgs.k8s.io v1.36). Lands on the next rebuild; on a live cluster it is `make upgrade-k8s`.
   1.37 (now 1.37.2) still held: Cilium 1.21 remains `1.21.0-pre.3`.
+
+## AA. Version sweep (2026-11-28)
+
+Second round of the check/update/test exercise (first: §X, 2026-10-17). Both clusters still
+torn down; everything validated by vet/test/lint/validate/`helm template`, nothing live.
+
+| Component | Was | Now | Note |
+|---|---|---|---|
+| Cilium chart | 1.20.4 | 1.20.5 | patch (2026-11-17), security dep bumps; **1.21 still `pre.4`**, k8s 1.37 held |
+| Kubernetes (kubeadm pin) | 1.36.6-1.1 | 1.36.7-1.1 | patch (2026-11-25); deb present on pkgs.k8s.io v1.36 |
+| Strimzi chart / Kafka | 1.3.0 / 4.3.1 | 1.3.1 / 4.3.2 | 4.3.2 is 1.3.1's default; `metadataVersion` stays 4.3-IV0 |
+| TopoLVM chart | 17.3.0 | 17.3.1 | app 0.42.1 |
+| otel-collector chart (x2) | 0.176.0 | 0.183.2 | see below |
+| metrics-server chart | 3.14.0 | 3.14.0 | current (app 0.9.1 exists, chart not yet re-cut) |
+| tofu provider aws (lock) | 6.69.1 | 6.74.0 | `tofu init -upgrade` in tf/aws |
+| tofu providers kubernetes/helm/local | 2.38.0 / 3.3.0 / 2.9.1 | same | kubernetes 3.6.0 exists, major still deferred |
+| cilium-cli | v0.20.1 | v0.20.3 | |
+| containerd (noble apt) | 2.2.1-0ubuntu1~24.04.3 | ~24.04.4 | runc 1.3.4 unchanged |
+| ansible-core / ansible-lint | 2.21.5 / 26.10.1 | 2.21.6 / 26.11.1 | **ansible-core 2.22 needs Python ≥3.13; build host is 3.12** |
+| Go toolchain | 1.27.3 | 1.27.4 | `make -C apps go-update` |
+| OpenTofu (host) | 1.13.1 | 1.13.10 | already installed |
+| GitHub actions | checkout v7 / setup-go v7 / setup-opentofu v2 | same | floating majors resolve to 7.0.1 / 7.1.0 / 2.0.2 |
+| ko | v0.19.1 | v0.19.1 | current |
+| registry image | registry:2 | registry:2 | Distribution 3.1.2 exists; migration still deferred |
+
+- **[~] otel-collector 0.176 → 0.183.2:** three upstream renames, all handled by the chart's
+  `rewriteDeprecatedComponentNames` (default on): `kubeletstats` → `kubelet_stats` (receiver AND
+  pipeline reference, verified with `helm template` on both releases — our custom 1800s interval
+  and metric_groups survive the merge), `hostmetrics` → `host_metrics` (unused here),
+  k8sattributes now emits `container.image.tags` (list) instead of `container.image.tag`
+  (nothing in the repo queries it). Collector image follows chart appVersion 0.165.0. Internal
+  telemetry attributes render in the new list form. Values files unchanged apart from a comment.
+- **[!]** `helm template` is the right pre-flight for chart minors: render both releases with the
+  old and new chart (`$${` → `${`, `${k8s_cluster_name}` → literal) and diff the ConfigMaps.
+- **[~] Go deps:** clusterinfo k8s.io/{api,apimachinery,client-go} 0.37.1 → 0.37.3 (x/net 0.63,
+  grpc 1.85); awscost aws-sdk-go-v2 1.47.3 → 1.48.2 with config/costexplorer/ec2/pricing
+  (27 modules); the five simple apps `go get -u` (10–12 modules each). vet/build/test green on
+  all 7; govulncheck at go1.27.4: no vulnerabilities in any app.

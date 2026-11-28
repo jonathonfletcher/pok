@@ -32,7 +32,7 @@ config:
           value: ${k8s_cluster_name}
           action: upsert
     # Metric allowlist — keep ONLY the metrics the dashboards + cost apps use; drop the rest of the
-    # kubeletstats firehose (per-container cpu/mem/fs, page-faults, rss, network, uptime, absolute
+    # kubelet_stats firehose (per-container cpu/mem/fs, page-faults, rss, network, uptime, absolute
     # limits/requests, ...). This pipeline also carries the cost apps' OTLP metrics, so aws/azure
     # cost + credentials_ok are explicitly kept. NOTE: the k8s_cluster receiver's metrics
     # (deployments/daemonsets/namespaces/node-readiness) come from the SEPARATE cluster collector
@@ -56,6 +56,8 @@ config:
             - \.poller\.credentials_ok$
   receivers:
     jaeger: null
+    # Keyed "kubeletstats" on purpose: the chart (>= 0.183, rewriteDeprecatedComponentNames) renames
+    # it and the pipeline reference to "kubelet_stats" and merges these settings into the preset.
     kubeletstats:
       collection_interval: 1800s # 30m — radically cut metric datapoint volume (~60x vs 30s)
       insecure_skip_verify: true

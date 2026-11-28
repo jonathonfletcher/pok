@@ -3,7 +3,7 @@
 # the fleet's exact versions and installed CONVENTIONALLY — binary at /usr/bin,
 # the package's own systemd unit, nothing relocated. No Docker repo, no upstream
 # tarball, no /usr/local. We manage ONLY the minimal CRI config.
-kube_containerd_apt_version: "2.2.1-0ubuntu1~24.04.3"
+kube_containerd_apt_version: "2.2.1-0ubuntu1~24.04.4"
 kube_containerd_runc_apt_version: "1.3.4-0ubuntu1~24.04.1"
 # Hold both against apt upgrades so the runtime version can't drift.
 kube_containerd_hold: true
